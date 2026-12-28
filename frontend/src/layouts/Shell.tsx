@@ -259,6 +259,7 @@ export default function Shell({ d, logout, dark, theme }) {
             </div>
             <button
               aria-label="Change theme"
+              aria-pressed={dark}
               className="ghost"
               onClick={() => theme(!dark)}
             >
@@ -266,6 +267,7 @@ export default function Shell({ d, logout, dark, theme }) {
             </button>
             <button
               aria-label="Notifications"
+              aria-description={unread + " unread"}
               className="ghost"
               onClick={() => go("notifications")}
             >
