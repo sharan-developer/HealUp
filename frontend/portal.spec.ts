@@ -98,3 +98,19 @@ for (const [role, pages] of Object.entries({
     expect(errors).toEqual([]);
   });
 }
+
+test("login validation and password visibility", async ({ page }) => {
+  await page.goto(origin + "/patient/login");
+  const email = page.locator("[name=email]");
+  const password = page.locator("[name=password]");
+  await expect(password).toHaveAttribute("autocomplete", "current-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await expect(email).toHaveAccessibleDescription("Enter a valid email address");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByText("Create an account").click();
+  await expect(password).toHaveAttribute("autocomplete", "new-password");
+});
