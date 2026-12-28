@@ -93,19 +93,30 @@ See [Gmail setup, two-minute demo and delivery verification](docs/EMAIL_REMINDER
 
 HospitalTest uses a real MySQL schema named healup_test on localhost. It inserts unique test records. Provision it separately with the same account as above. Run mvn test in backend with the database variables set. The concurrency case synchronizes two threads and asserts one successful booking and one 409. The suite also covers authentication, role checks, payments, invalid hours, leave limits, competing replacement proposals and prescriptions.
 
-From frontend with a running demo, run the following.
+### Frontend checks
+
+Run these from frontend after npm ci. The type check and utility tests work without a server or browser installation.
+
+~~~powershell
+npm.cmd run typecheck
+npm.cmd test -- utils.spec.ts
+~~~
+
+For the portal checks start the development app, then run the following. Set FRONTEND to override the default http://localhost:5173. When Chromium is already installed at a custom location, set BROWSER_EXE to its executable path.
 
 ```powershell
 npx.cmd playwright install chromium
-npm.cmd test -- portal.spec.ts
+npm.cmd run test:portals
 ```
 
 The portal suite visits all pages at desktop, laptop, tablet and mobile widths. For the write workflow, launch another dev backend with SERVER_PORT=8081 and DB_URL pointing to a separate freshly seeded local test schema. Keep the frontend on 5173. The workflow uses real API calls and browser interactions. It consumes one of the six seeded visits for today. Run against fictional test data only.
 
 ```powershell
 $env:QA_API='http://localhost:8081'
-npm.cmd test -- workflow.spec.ts
+npm.cmd run test:workflow
 ```
+
+See [Contributing](CONTRIBUTING.md) for migration and pre-commit checks.
 
 ## Source map
 
