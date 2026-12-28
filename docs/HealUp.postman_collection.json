@@ -39,6 +39,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.test(\"CSRF handshake\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty;",
+              "});",
               "pm.collectionVariables.set('csrf',pm.response.json().token);"
             ]
           }
@@ -64,7 +68,21 @@
           "mode": "raw",
           "raw": "{\"email\":\"patient@vitalis.test\",\"password\":\"Vitalis!26\",\"portal\":\"PATIENT\"}"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Authenticated as PATIENT\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data).to.eql(\"PATIENT\");",
+              "});"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Login doctor",
@@ -85,7 +103,21 @@
           "mode": "raw",
           "raw": "{\"email\":\"doctor@vitalis.test\",\"password\":\"Vitalis!26\",\"portal\":\"DOCTOR\"}"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Authenticated as DOCTOR\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data).to.eql(\"DOCTOR\");",
+              "});"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Login admin",
@@ -106,7 +138,21 @@
           "mode": "raw",
           "raw": "{\"email\":\"admin@vitalis.test\",\"password\":\"Vitalis!26\",\"portal\":\"SUPER_ADMIN\"}"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Authenticated as SUPER_ADMIN\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data).to.eql(\"SUPER_ADMIN\");",
+              "});"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "dashboard",
