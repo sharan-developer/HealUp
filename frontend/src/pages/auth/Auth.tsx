@@ -76,6 +76,14 @@ function PortalLogin({
     reset,
     formState: { errors, isSubmitting },
   } = useForm<any>({ resolver: zodResolver(signup ? join : login) });
+  const autocomplete: Record<string, string> = {
+    name: "name",
+    email: signup ? "email" : "username",
+    phone: "tel",
+    dob: "bday",
+    password: signup ? "new-password" : "current-password",
+    confirm: "new-password",
+  };
   function field(key, label, type = "text", Icon?: any) {
     return (
       <label>
@@ -83,6 +91,7 @@ function PortalLogin({
         <div className="control">
           {Icon && <Icon />}
           <input
+            autoComplete={autocomplete[key]}
             placeholder={
               key === "email"
                 ? "you@example.com"
