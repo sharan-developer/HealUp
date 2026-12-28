@@ -54,7 +54,7 @@ Create a Standard TCP/IP connection with host 127.0.0.1, port 3307 (or MYSQL_POR
 
 ## Windows and VS Code without Docker
 
-Install JDK 25, Maven 3.9+, Node 22.12+ with npm and MySQL 8. Open this directory in VS Code with Extension Pack for Java. Select JDK 21. Stop this project's containers first if using the same ports. Use a dedicated MySQL instance and choose an unused port. Create only fresh schemas and a new account, using a private password in place of the example token. Check SHOW DATABASES first. Do not point development at an existing hospital database.
+Install JDK 25, Maven 3.9+, Node 22.12+ with npm and MySQL 8. Open this directory in VS Code with Extension Pack for Java. Select JDK 25. Stop this project's containers first if using the same ports. Use a dedicated MySQL instance and choose an unused port. Create only fresh schemas and a new account, using a private password in place of the example token. Check SHOW DATABASES first. Do not point development at an existing hospital database.
 
 ```sql
 CREATE DATABASE healup_db;
