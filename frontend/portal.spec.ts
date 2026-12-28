@@ -75,9 +75,24 @@ for (const [role, pages] of Object.entries({
       /^data:image\/png/,
     );
     await page.getByLabel("Navigation", { exact: true }).click();
+    const account = page.getByRole("button", { name: "Account", exact: true });
+    await account.click();
+    await expect(account).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(account).toBeFocused();
+    await expect(account).toHaveAttribute("aria-expanded", "false");
+    const search = page.getByLabel("Search portal");
+    await search.fill("demo");
+    await search.press("Escape");
+    await expect(search).toHaveValue("");
+    const theme = page.getByLabel("Change theme");
+    await theme.click();
+    await expect(theme).toHaveAttribute("aria-pressed", "true");
+    await theme.click();
     for (const key of pages.split(" ")) {
       await page.goto(origin + "/" + role + "/" + key);
       await expect(page.locator(".content")).toBeVisible();
+      await expect(page.locator('nav [aria-current="page"]')).toHaveCount(1);
       await page.waitForTimeout(350);
       if (key === "dashboard" || key === "leave" || key === "doctors")
         await page.screenshot({ path: info.outputPath(key + ".jpg") });
