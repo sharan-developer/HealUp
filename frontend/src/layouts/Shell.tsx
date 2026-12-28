@@ -172,7 +172,7 @@ export default function Shell({ d, logout, dark, theme }) {
         className={"layout " + (fold ? "fold " : "") + (mobile ? "opened" : "")}
       >
         {mobile && <div className="shade" onClick={() => open(false)} />}
-        <motion.nav layout>
+        <motion.nav layout aria-label="Portal navigation">
           <BrandLogo compact={fold && !mobile} />
           <small>{role.replace("_", " ")} PORTAL</small>
           {items.map((k) => {
@@ -180,6 +180,8 @@ export default function Shell({ d, logout, dark, theme }) {
             return (
               <button
                 key={k}
+                aria-label={title(role, k)}
+                aria-current={k === page ? "page" : undefined}
                 title={title(role, k)}
                 className={k === page ? "active" : ""}
                 onClick={() => go(k)}
@@ -189,7 +191,7 @@ export default function Shell({ d, logout, dark, theme }) {
               </button>
             );
           })}
-          <button onClick={logout}>
+          <button aria-label="Sign out" onClick={logout}>
             <LogOut />
             <span>Sign out</span>
           </button>
