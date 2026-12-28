@@ -2,7 +2,7 @@
 
 Open [Swagger](http://localhost:8080/swagger-ui/index.html) or import [the Postman collection](HealUp.postman_collection.json). Use one cookie jar per user. Send CSRF first. Postman saves the returned token into the collection and keeps cookies automatically. Send one login request. Repeat CSRF after clearing cookies. Use the same host name throughout. For the browser, all calls use relative /api URLs.
 
-GET /api/auth/csrf returns a token. Include it as X-XSRF-TOKEN with the matching XSRF-TOKEN cookie on every write. POST /api/auth/register accepts name, phone, dob, email and password for a new patient. POST /api/auth/login accepts email and password. Each issues an HttpOnly session cookie. POST /api/auth/logout invalidates all sessions for that account.
+GET /api/auth/csrf returns a token. Include it as X-XSRF-TOKEN with the matching XSRF-TOKEN cookie on every write. POST /api/auth/register accepts name, phone, dob, email and password for a new patient. POST /api/auth/login accepts email, password and an optional portal value (PATIENT, DOCTOR or SUPER_ADMIN). The web forms send the selected portal. A mismatch returns 401 before a session cookie is issued. Omitting portal preserves compatibility with existing clients. Each issues an HttpOnly session cookie. POST /api/auth/logout invalidates all sessions for that account.
 
 Reads return a data field except the CSRF handshake. Action responses may have an empty body. The role-scoped dashboard is the frontend read model. List endpoints support page (zero-based), size (1–200), search and sort (ascending field name, text comparison). The demo filters projected rows in memory. Dates use YYYY-MM-DD and appointment times use local ISO timestamps without an offset.
 

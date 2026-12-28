@@ -62,7 +62,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"email\":\"patient@vitalis.test\",\"password\":\"Vitalis!26\"}"
+          "raw": "{\"email\":\"patient@vitalis.test\",\"password\":\"Vitalis!26\",\"portal\":\"PATIENT\"}"
         }
       }
     },
@@ -83,7 +83,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"email\":\"doctor@vitalis.test\",\"password\":\"Vitalis!26\"}"
+          "raw": "{\"email\":\"doctor@vitalis.test\",\"password\":\"Vitalis!26\",\"portal\":\"DOCTOR\"}"
         }
       }
     },
@@ -104,7 +104,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"email\":\"admin@vitalis.test\",\"password\":\"Vitalis!26\"}"
+          "raw": "{\"email\":\"admin@vitalis.test\",\"password\":\"Vitalis!26\",\"portal\":\"SUPER_ADMIN\"}"
         }
       }
     },
