@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -35,6 +35,7 @@ export default function Shell({ d, logout, dark, theme }) {
   const items = (paths[role] + " notifications profile").split(" "),
     base = "/" + role.toLowerCase().replace("super_", "") + "/",
     page = location.pathname.split("/")[2] || "dashboard";
+  const accountButton = useRef<HTMLButtonElement>(null);
   const [savingReminder, setSavingReminder] = useState<boolean | null>(null);
   const [q, search] = useState(""),
     [fold, toggle] = useState(false),
@@ -267,9 +268,22 @@ export default function Shell({ d, logout, dark, theme }) {
               <Bell />
               {unread > 0 && <sup>{unread}</sup>}
             </button>
-            <div className="relative">
+            <div
+              className="relative"
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && profile) {
+                  drop(false);
+                  accountButton.current?.focus();
+                }
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) drop(false);
+              }}
+            >
               <button
+                ref={accountButton}
                 className="ghost"
+                aria-expanded={profile}
                 aria-label="Account"
                 onClick={() => drop(!profile)}
               >
