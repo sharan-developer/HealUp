@@ -4,6 +4,10 @@ A fictional hospital demonstration connecting patients, clinicians and operation
 
 **Use fictional data only.** This is a hackathon system. It does not provide clinical recommendations or process money. No regulatory compliance is claimed.
 
+## Project team
+
+[Sharan (@sharan-developer)](https://github.com/sharan-developer) and [Sreevani (@srivaniremidala-sys)](https://github.com/srivaniremidala-sys)
+
 ## Start with Docker Desktop
 
 Use Linux containers and Compose v2. In PowerShell open the healup directory.
