@@ -11,7 +11,7 @@ Start from the current main branch. Group related source changes and tests into 
 ## Verify before sharing
 
 - Run npm run build in frontend. Run the utility and portal checks described in [the README](README.md#tests).
-- For backend changes run mvn test in backend with the dedicated healup_test schema and Java 21.
+- For backend changes run mvn test in backend with the dedicated healup_test schema and Java 25.
 - For permission changes test both authorized and unauthorized roles. API checks must work even when the frontend is bypassed.
 - For schema changes inspect database/verify.sql in a test schema and review indexes and foreign keys.
 - Review git status --short, git diff --cached and git diff --cached --check. Include the commands you ran and any skipped checks in your pull request.
