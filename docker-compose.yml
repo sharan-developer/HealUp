@@ -46,7 +46,8 @@ services:
   frontend:
     image: healup-frontend:local
     build: frontend
-    ports: ["127.0.0.1:5173:80"]
+    expose:
+      - "80"
     depends_on: [backend]
 volumes:
   hospital:
