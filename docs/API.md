@@ -6,6 +6,16 @@ GET /api/auth/csrf returns a token. Include it as X-XSRF-TOKEN with the matching
 
 Reads return a data field except the CSRF handshake. Action responses may have an empty body. The role-scoped dashboard is the frontend read model. List endpoints support page (zero-based), size (1–200), search and sort (ascending field name, text comparison). The demo filters projected rows in memory. Dates use YYYY-MM-DD and appointment times use local ISO timestamps without an offset.
 
+### Verify a sign-in with Postman
+
+1. Import the collection, select the local base URL and enable the cookie jar.
+2. Run CSRF and check the handshake assertion in Test Results. The request stores the response token as a collection variable.
+3. Run one Login request. Its assertion checks the expected role and HTTP status. Use the dashboard request to inspect the resulting portal.
+4. To exercise the role check, sign out and change only the portal field of the patient login body to DOCTOR. Expect HTTP 401. Restore the original body before running the normal success assertion again.
+5. Run Logout and clear the cookie jar before changing accounts. Avoid running the entire collection on a shared database because later requests change appointment and payment records.
+
+### Endpoint reference
+
 | Method under /api | Purpose |
 | --- | --- |
 | GET dashboard, me, patients/me | Portal snapshot or current identity |
