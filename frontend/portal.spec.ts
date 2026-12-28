@@ -2,21 +2,29 @@ import { test, expect } from "@playwright/test";
 import { brand } from "./src/config/appConfig";
 const origin = process.env.FRONTEND || "http://localhost:5173";
 test.use({ launchOptions: { executablePath: process.env.BROWSER_EXE } });
-test("portal selection on mobile and mismatched credentials", async ({ page }) => {
+test("portal selection on mobile and mismatched credentials", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(origin);
   await expect(page.getByText("Create an account")).toBeVisible();
   for (const role of ["Doctor", "Admin"]) {
     await page.getByRole("button", { name: role, exact: true }).click();
     await expect(page.getByText("Create an account")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: role + " login" })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await expect(
+      page.getByRole("heading", { name: role + " login" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(360);
   }
   await page.locator("[name=email]").fill("patient@vitalis.test");
   await page.locator("[name=password]").fill("Vitalis!26");
-  await page.getByRole("button", {name:"Sign in"}).click();
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toContainText("another portal");
-  expect((await page.request.get(origin + "/api/dashboard")).status()).toBe(401);
+  expect((await page.request.get(origin + "/api/dashboard")).status()).toBe(
+    401,
+  );
   await page.getByRole("button", { name: "Patient", exact: true }).click();
   await expect(page.locator("[name=password]")).toHaveValue("");
 });
@@ -38,8 +46,13 @@ for (const [role, pages] of Object.entries({
     });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(origin + "/" + role + "/login");
-    await expect(page.locator(".portal-options [aria-pressed=true]")).toHaveText(role[0].toUpperCase()+role.slice(1));
-    await expect(page.locator(".auth aside .logo img")).toHaveAttribute("src",brand.logo);
+    await expect(
+      page.locator(".portal-options [aria-pressed=true]"),
+    ).toHaveText(role[0].toUpperCase() + role.slice(1));
+    await expect(page.locator(".auth aside .logo img")).toHaveAttribute(
+      "src",
+      brand.logo,
+    );
     await expect(page).toHaveTitle(new RegExp(brand.name));
     await page.locator("[name=email]").fill(role + "@vitalis.test");
     await page.locator("[name=password]").fill("Vitalis!26");
@@ -48,11 +61,20 @@ for (const [role, pages] of Object.entries({
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.locator(".content")).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(origin + "/" + role + "/dashboard");
-    await expect(page.locator("nav .logo img")).toHaveAttribute("src",brand.logo);
-    await expect(page.locator("link[rel=icon]")).toHaveAttribute("href", /^data:image\/png/);
-    await page.getByLabel("Navigation", {exact:true}).click();
-    await expect(page.locator("nav .logo img")).toHaveAttribute("src", /^data:image\/png/);
-    await page.getByLabel("Navigation", {exact:true}).click();
+    await expect(page.locator("nav .logo img")).toHaveAttribute(
+      "src",
+      brand.logo,
+    );
+    await expect(page.locator("link[rel=icon]")).toHaveAttribute(
+      "href",
+      /^data:image\/png/,
+    );
+    await page.getByLabel("Navigation", { exact: true }).click();
+    await expect(page.locator("nav .logo img")).toHaveAttribute(
+      "src",
+      /^data:image\/png/,
+    );
+    await page.getByLabel("Navigation", { exact: true }).click();
     for (const key of pages.split(" ")) {
       await page.goto(origin + "/" + role + "/" + key);
       await expect(page.locator(".content")).toBeVisible();

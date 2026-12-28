@@ -91,7 +91,9 @@ test("registration, doctor onboarding, payment, leave, queue and prescription", 
   await p.getByRole("button", { name: "Create account" }).click();
   await expect(p.locator(".content")).toBeVisible();
   await p.goto(origin + "/patient/profile");
-  const reminderSwitch = p.getByRole("checkbox", { name: "Appointment reminder emails" });
+  const reminderSwitch = p.getByRole("checkbox", {
+    name: "Appointment reminder emails",
+  });
   await expect(reminderSwitch).toBeChecked();
   await reminderSwitch.uncheck();
   await expect(p.getByText("Email preferences saved")).toBeVisible();

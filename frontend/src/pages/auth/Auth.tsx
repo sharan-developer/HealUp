@@ -42,18 +42,29 @@ const join = login
   });
 export default function Auth({ ready }) {
   const location = useLocation();
-  const portal = portals.find(p => p.path === location.pathname.split("/")[1]) ?? portals[0];
+  const portal =
+    portals.find((p) => p.path === location.pathname.split("/")[1]) ??
+    portals[0];
   return <PortalLogin key={portal.role} portal={portal} ready={ready} />;
 }
 
-function PortalLogin({ ready, portal }: {ready: () => void; portal: typeof portals[number]}) {
+function PortalLogin({
+  ready,
+  portal,
+}: {
+  ready: () => void;
+  portal: (typeof portals)[number];
+}) {
   const navigate = useNavigate();
   const [signup, toggle] = useState(false),
     [visible, show] = useState(false),
     [error, set] = useState(""),
     [slide, next] = useState(0);
   useEffect(() => {
-    document.title = (signup ? "Patient registration" : portal.label + " login") + " | " + brand.name;
+    document.title =
+      (signup ? "Patient registration" : portal.label + " login") +
+      " | " +
+      brand.name;
   }, [portal, signup]);
   useEffect(() => {
     let t = setInterval(() => next((i) => (i + 1) % brand.photos.length), 9500);
@@ -169,12 +180,24 @@ function PortalLogin({ ready, portal }: {ready: () => void; portal: typeof porta
         >
           <small className="eyebrow">Secure portal</small>
           <h1>{signup ? "Create account" : portal.label + " login"}</h1>
-          {signup ? <p>Register as a patient to begin.</p> : (
-            <div className="portal-options" role="group" aria-label="Choose your portal">
-              {portals.map(({path,label,icon:Icon}) => (
-                <button type="button" key={path} aria-pressed={path===portal.path}
-                  disabled={isSubmitting} onClick={()=>navigate("/"+path+"/login")}>
-                  <Icon aria-hidden="true" />{label}
+          {signup ? (
+            <p>Register as a patient to begin.</p>
+          ) : (
+            <div
+              className="portal-options"
+              role="group"
+              aria-label="Choose your portal"
+            >
+              {portals.map(({ path, label, icon: Icon }) => (
+                <button
+                  type="button"
+                  key={path}
+                  aria-pressed={path === portal.path}
+                  disabled={isSubmitting}
+                  onClick={() => navigate("/" + path + "/login")}
+                >
+                  <Icon aria-hidden="true" />
+                  {label}
                 </button>
               ))}
             </div>
@@ -196,22 +219,28 @@ function PortalLogin({ ready, portal }: {ready: () => void; portal: typeof porta
             {signup ? "Create account" : "Sign in"}
             <ArrowRight />
           </Button>
-          {portal.role === "PATIENT" ? <center>
-            {signup ? "Already registered?" : "New patient?"}{" "}
-            <button
-              type="button"
-              className="link"
-              disabled={isSubmitting}
-              onClick={() => {
-                reset();
-                show(false);
-                set("");
-                toggle(!signup);
-              }}
-            >
-              {signup ? "Sign in" : "Create an account"}
-            </button>
-          </center> : <center>Use your hospital-issued {portal.label.toLowerCase()} account.</center>}
+          {portal.role === "PATIENT" ? (
+            <center>
+              {signup ? "Already registered?" : "New patient?"}{" "}
+              <button
+                type="button"
+                className="link"
+                disabled={isSubmitting}
+                onClick={() => {
+                  reset();
+                  show(false);
+                  set("");
+                  toggle(!signup);
+                }}
+              >
+                {signup ? "Sign in" : "Create an account"}
+              </button>
+            </center>
+          ) : (
+            <center>
+              Use your hospital-issued {portal.label.toLowerCase()} account.
+            </center>
+          )}
         </motion.form>
         <footer>
           <ShieldCheck /> Demonstration only · Use fictional data
