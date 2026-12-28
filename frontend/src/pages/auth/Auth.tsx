@@ -91,6 +91,8 @@ function PortalLogin({
         <div className="control">
           {Icon && <Icon />}
           <input
+            aria-invalid={!!errors[key]}
+            aria-describedby={errors[key] ? key + "-error" : undefined}
             autoComplete={autocomplete[key]}
             placeholder={
               key === "email"
@@ -113,7 +115,7 @@ function PortalLogin({
             </button>
           )}
         </div>
-        {errors[key] && <em>{String(errors[key]?.message)}</em>}
+        {errors[key] && <em id={key + "-error"}>{String(errors[key]?.message)}</em>}
       </label>
     );
   }
