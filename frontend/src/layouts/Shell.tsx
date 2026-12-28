@@ -212,6 +212,10 @@ export default function Shell({ d, logout, dark, theme }) {
             <div className="search">
               <Search />
               <input
+                aria-label="Search portal"
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") search("");
+                }}
                 placeholder="Search portal"
                 value={q}
                 onChange={(e) => search(e.target.value)}
