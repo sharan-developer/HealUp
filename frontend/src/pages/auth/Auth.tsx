@@ -86,11 +86,12 @@ function PortalLogin({
   };
   function field(key, label, type = "text", Icon?: any) {
     return (
-      <label>
+      <label htmlFor={key}>
         {label}
         <div className="control">
           {Icon && <Icon />}
           <input
+            id={key}
             aria-invalid={!!errors[key]}
             aria-describedby={errors[key] ? key + "-error" : undefined}
             autoComplete={autocomplete[key]}
@@ -106,7 +107,8 @@ function PortalLogin({
           />
           {key === "password" && (
             <button
-              aria-label="Toggle password"
+              aria-label={visible ? "Hide password" : "Show password"}
+              aria-controls="password"
               type="button"
               className="link"
               onClick={() => show(!visible)}
