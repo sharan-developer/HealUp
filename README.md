@@ -1,4 +1,5 @@
 # HealUp · Care, Connected.
+sriba--
 
 A fictional hospital demonstration connecting patients, clinicians and operations staff. A single appointment record brings scheduling, leave conflicts, consultation records, queue progress and simulated INR payments together. The distinguishing workflow is patient-approved replacement scheduling after a clinician takes leave.
 
