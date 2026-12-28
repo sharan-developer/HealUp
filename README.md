@@ -12,8 +12,6 @@ A fictional hospital demonstration connecting patients, clinicians and operation
 
 Use Linux containers and Compose v2. In PowerShell open the healup directory.
 
-
-@222
 ```powershell
 if (!(Test-Path .env)) { powershell.exe -ExecutionPolicy Bypass -File .\setup.ps1 }
 docker compose up --build
