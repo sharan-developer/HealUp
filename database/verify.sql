@@ -16,3 +16,21 @@ SELECT a.ref,b.ref FROM appointments a JOIN appointments b ON a.id<b.id
 SELECT a.ref,b.ref FROM appointments a JOIN appointments b ON a.id<b.id
  AND a.patient=b.patient AND a.occupied IS NOT NULL AND b.occupied IS NOT NULL
  AND a.starts<b.ends AND b.starts<a.ends;
+
+-- Every visit should have one payment record, including unpaid visits.
+SELECT a.ref AS missing_payment
+FROM appointments a LEFT JOIN payments p ON p.appointment = a.id
+WHERE p.id IS NULL;
+
+-- Active tickets must belong to the scheduled doctor and visit date.
+SELECT a.ref AS inconsistent_ticket
+FROM appointments a LEFT JOIN queue_entries q ON q.appointment = a.id
+WHERE a.status IN ('CHECKED_IN', 'IN_CONSULTATION')
+  AND (q.id IS NULL OR q.doctor <> a.doctor OR q.day_of_visit <> DATE(a.starts));
+
+-- Only one open proposal is allowed for an unresolved appointment.
+SELECT a.ref, a.status, COUNT(*) AS pending_offers
+FROM appointments a JOIN proposals p ON p.appointment = a.id
+WHERE p.status = 'PENDING'
+GROUP BY a.id, a.ref, a.status
+HAVING a.status <> 'RESCHEDULE_REQUIRED' OR COUNT(*) > 1;
