@@ -34,3 +34,20 @@ FROM appointments a JOIN proposals p ON p.appointment = a.id
 WHERE p.status = 'PENDING'
 GROUP BY a.id, a.ref, a.status
 HAVING a.status <> 'RESCHEDULE_REQUIRED' OR COUNT(*) > 1;
+
+-- Delivery totals without exposing email addresses.
+SELECT reminder_type, status, COUNT(*) AS jobs, MAX(retry_count) AS max_retries
+FROM appointment_reminders
+GROUP BY reminder_type, status ORDER BY reminder_type, status;
+
+-- Pending advance notices must still match a booked visit and patient preference.
+SELECT r.id AS stale_reminder
+FROM appointment_reminders r
+JOIN appointments a ON a.id = r.appointment_id
+JOIN users u ON u.id = a.patient
+WHERE r.status = 'PENDING' AND r.reminder_type LIKE 'BEFORE%'
+  AND (a.status <> 'BOOKED' OR a.starts <> r.appointment_time
+       OR a.reminder_revision <> r.revision OR NOT u.reminder_emails);
+
+SELECT id AS inconsistent_delivery_time FROM appointment_reminders
+WHERE (status = 'SENT') <> (sent_at IS NOT NULL);
