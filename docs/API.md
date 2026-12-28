@@ -1,0 +1,34 @@
+# API guide
+
+Open [Swagger](http://localhost:8080/swagger-ui/index.html) or import [the Postman collection](HealUp.postman_collection.json). Use one cookie jar per user. Send CSRF first. Postman saves the returned token into the collection and keeps cookies automatically. Send one login request. Repeat CSRF after clearing cookies. Use the same host name throughout. For the browser, all calls use relative /api URLs.
+
+GET /api/auth/csrf returns a token. Include it as X-XSRF-TOKEN with the matching XSRF-TOKEN cookie on every write. POST /api/auth/register accepts name, phone, dob, email and password for a new patient. POST /api/auth/login accepts email and password. Each issues an HttpOnly session cookie. POST /api/auth/logout invalidates all sessions for that account.
+
+Reads return a data field except the CSRF handshake. Action responses may have an empty body. The role-scoped dashboard is the frontend read model. List endpoints support page (zero-based), size (1–200), search and sort (ascending field name, text comparison). The demo filters projected rows in memory. Dates use YYYY-MM-DD and appointment times use local ISO timestamps without an offset.
+
+| Method under /api | Purpose |
+| --- | --- |
+| GET dashboard, me, patients/me | Portal snapshot or current identity |
+| PUT patients/me/reminders | Boolean enabled controls advance email reminders for the signed-in patient. Read me.reminder_emails from the dashboard. |
+| PUT profile | Update name and phone |
+| GET doctors, departments, treatments, schedules | Browse catalog and shifts |
+| POST admin/doctors | Create or edit by doctor user ID. Send active explicitly |
+| POST admin/departments, admin/treatments | Save a catalog record with optional ID |
+| DELETE admin/departments/{id}, admin/treatments/{id} | Remove unreferenced record |
+| PUT schedules | Replace own week. Array of weekday, start, end, minutes and breaks |
+| GET schedules/slots?doctor=2&date=2026-12-28 | Generate available and blocked times. Replace the sample date |
+| GET appointments, history, queue | Authorized visits and progress |
+| POST appointments | Send doctor user ID, treatment ID, starts, reason and method ONLINE or HOSPITAL |
+| POST appointments/{id}/{action} | CHECKED_IN, IN_CONSULTATION, NO_SHOW or eligible CANCELLED |
+| POST consultations/{id} | Finish visit with symptoms, diagnosis, notes, advice, followUp and medicines |
+| GET prescriptions | Authorized consultation headers. Medicines included separately in dashboard |
+| GET leaves, POST leaves | Browse or request with starts, ends and reason |
+| POST admin/leaves/{id} | Send boolean approve and remarks |
+| PUT admin/policy | Set annual and consecutive days |
+| GET rescheduling/{id} | Admin ranked options |
+| POST rescheduling/{id}/{action} | propose, accept, reject or move. Send doctor and starts for stale-proposal checks |
+| GET payments, POST payments/{appointmentId} | History or simulation confirmation |
+| GET notifications, PUT notifications/{id} | Inbox or mark read. Use zero for all |
+| GET analytics, audit | Patient count and operational audit. Charts aggregate the admin dashboard |
+
+Typical failures include 400 validation, 401 missing or expired credentials, 403 authorization or CSRF, 404 missing record, 409 conflict and 429 authentication throttling. Service errors include message. Security middleware can return empty bodies. On a slot conflict refresh availability before retrying. Only clinical staff should type fictional clinical content. PDF rendering happens locally from authorized records.

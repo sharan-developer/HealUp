@@ -1,0 +1,345 @@
+{
+  "info": {
+    "name": "HealUp · demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "visit",
+      "value": "1"
+    },
+    {
+      "key": "doctor",
+      "value": "2"
+    },
+    {
+      "key": "date",
+      "value": "YYYY-MM-DD"
+    }
+  ],
+  "item": [
+    {
+      "name": "CSRF",
+      "request": {
+        "url": "{{base}}/auth/csrf",
+        "method": "GET",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('csrf',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login patient",
+      "request": {
+        "url": "{{base}}/auth/login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"patient@vitalis.test\",\"password\":\"Vitalis!26\"}"
+        }
+      }
+    },
+    {
+      "name": "Login doctor",
+      "request": {
+        "url": "{{base}}/auth/login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"doctor@vitalis.test\",\"password\":\"Vitalis!26\"}"
+        }
+      }
+    },
+    {
+      "name": "Login admin",
+      "request": {
+        "url": "{{base}}/auth/login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@vitalis.test\",\"password\":\"Vitalis!26\"}"
+        }
+      }
+    },
+    {
+      "name": "dashboard",
+      "request": {
+        "url": "{{base}}/dashboard",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "patients/me",
+      "request": {
+        "url": "{{base}}/patients/me",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "doctors",
+      "request": {
+        "url": "{{base}}/doctors",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "departments",
+      "request": {
+        "url": "{{base}}/departments",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "treatments",
+      "request": {
+        "url": "{{base}}/treatments",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "schedules",
+      "request": {
+        "url": "{{base}}/schedules",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "appointments",
+      "request": {
+        "url": "{{base}}/appointments",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "prescriptions",
+      "request": {
+        "url": "{{base}}/prescriptions",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "payments",
+      "request": {
+        "url": "{{base}}/payments",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "notifications",
+      "request": {
+        "url": "{{base}}/notifications",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "queue",
+      "request": {
+        "url": "{{base}}/queue",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "leaves",
+      "request": {
+        "url": "{{base}}/leaves",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "rescheduling/{{visit}}",
+      "request": {
+        "url": "{{base}}/rescheduling/{{visit}}",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "analytics",
+      "request": {
+        "url": "{{base}}/analytics",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "audit",
+      "request": {
+        "url": "{{base}}/audit",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "Availability",
+      "request": {
+        "url": "{{base}}/schedules/slots?doctor={{doctor}}&date={{date}}",
+        "method": "GET",
+        "header": []
+      }
+    },
+    {
+      "name": "Book",
+      "request": {
+        "url": "{{base}}/appointments",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"doctor\":2,\"treatment\":1,\"starts\":\"{{date}}T11:00:00\",\"reason\":\"Fictional visit\",\"method\":\"HOSPITAL\"}"
+        }
+      }
+    },
+    {
+      "name": "Simulate payment",
+      "request": {
+        "url": "{{base}}/payments/{{visit}}",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Check in",
+      "request": {
+        "url": "{{base}}/appointments/{{visit}}/CHECKED_IN",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Start",
+      "request": {
+        "url": "{{base}}/appointments/{{visit}}/IN_CONSULTATION",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "url": "{{base}}/auth/logout",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-healup_db}
+      MYSQL_USER: ${DB_USER:-healup}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run setup.ps1 or fill in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set root password}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - hospital:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL","mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  backend:
+    image: healup-backend:local
+    build: backend
+    restart: on-failure
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-healup_db}?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: ${DB_USER:-healup}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      HOSPITAL_ZONE: ${HOSPITAL_ZONE:-Asia/Kolkata}
+      SMTP_HOST: ${SMTP_HOST:-}
+      PORTAL_URL: ${PORTAL_URL:-http://localhost:5173}
+      HOSPITAL_ADDRESS: ${HOSPITAL_ADDRESS:-}
+      REMINDER_MINUTES: ${REMINDER_MINUTES:-1440,60,15}
+      REMINDER_DEMO: ${REMINDER_DEMO:-false}
+      REMINDER_MAX_RETRIES: ${REMINDER_MAX_RETRIES:-3}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    ports: ["127.0.0.1:8080:8080"]
+  frontend:
+    image: healup-frontend:local
+    build: frontend
+    ports: ["127.0.0.1:5173:80"]
+    depends_on: [backend]
+volumes:
+  hospital:
