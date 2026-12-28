@@ -10,6 +10,6 @@ export const date = (s: string) =>
 export const hour = (s: string) => s?.slice(11, 16);
 export const shift = (s: string, i: number) =>
   new Date(Date.parse(day(s)) + i * 86400000).toISOString().slice(0, 10);
-export const money = (n) => "₹" + Number(n).toLocaleString("en-IN");
-export const match = (q, ...values) =>
+export const money = (n: number | string) => "₹" + Number(n).toLocaleString("en-IN");
+export const match = (q: string, ...values: unknown[]) =>
   values.join(" ").toLowerCase().includes(q.trim().toLowerCase());
