@@ -2,3 +2,11 @@ node_modules
 dist
 test-results
 *.log
+.env
+.env.*
+**/.env
+**/.env.*
+playwright-report/
+blob-report/
+coverage/
+*.spec.ts
