@@ -20,6 +20,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class AppointmentReminderService {
+  private static final org.slf4j.Logger log =
+      org.slf4j.LoggerFactory.getLogger(AppointmentReminderService.class);
 
   public record Change(long appointment, String type) {}
 
@@ -267,10 +269,13 @@ public class AppointmentReminderService {
           recipient,
           starts.atZone(zone)
         );
+        log.info("Appointment email submitted");
       } catch (Exception failure) {
         int retries = (int) n(job, "retry_count");
         var next = now().plusMinutes(1L << Math.min(retries, 5));
         boolean retry = retries < maxRetries && next.isBefore(starts);
+        if (retry) log.warn("Appointment email retry scheduled");
+        else log.error("Appointment email delivery failed");
         db.run(
           "update appointment_reminders set status=?,retry_count=?,next_attempt_at=? where id=?",
           retry ? "PENDING" : "FAILED",

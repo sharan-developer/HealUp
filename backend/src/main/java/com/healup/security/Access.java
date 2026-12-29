@@ -110,7 +110,7 @@ public class Access {
             "/error"
           )
           .permitAll()
-          .requestMatchers("/api/admin/**", "/api/analytics/**")
+          .requestMatchers("/api/admin/**", "/api/analytics/**", "/actuator/**")
           .hasRole("SUPER_ADMIN")
           .requestMatchers("/api/consultations/**")
           .hasRole("DOCTOR")

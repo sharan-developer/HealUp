@@ -18,6 +18,7 @@ target/
 # Runtime
 .runtime/
 *.log
+backend/logs/
 
 # IDE
 .idea/

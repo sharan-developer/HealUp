@@ -8,6 +8,9 @@ import com.healup.dto.Forms.*;
 import com.healup.entity.Account;
 import com.healup.repository.Accounts;
 import com.healup.repository.Store;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -17,6 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Service;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -31,6 +36,24 @@ import org.springframework.web.server.ResponseStatusException;
 )
 @ActiveProfiles("dev")
 class HospitalTest {
+
+  @DynamicPropertySource
+  static void localDatabase(DynamicPropertyRegistry registry) throws IOException {
+    Path file = Path.of("../.env");
+    if (!Files.isRegularFile(file)) return;
+    Properties local = new Properties();
+    try (var reader = Files.newBufferedReader(file)) {
+      local.load(reader);
+    }
+    // Only supply missing connection settings. Keep the test schema fixed.
+    Map.of("DB_USER", "DB_USER", "DB_PASSWORD", "DB_PASSWORD", "TEST_PORT", "MYSQL_PORT")
+      .forEach((key, source) -> {
+        if (System.getenv(key) == null && System.getProperty(key) == null &&
+            local.containsKey(source)) {
+          registry.add(key, () -> local.getProperty(source));
+        }
+      });
+  }
 
   @Autowired
   Hospital h;

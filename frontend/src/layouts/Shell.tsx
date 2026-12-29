@@ -23,6 +23,7 @@ import Dashboard, { Analytics, Notices } from "../pages/Dashboard";
 import Booking, { Directory } from "../pages/patient/Booking";
 import { Visits, Write, Records, Payments } from "../pages/Visits";
 import { Leave } from "../pages/Leave";
+import Monitoring from "../pages/admin/Monitoring";
 import { Manage, Settings, Audit } from "../pages/admin/Manage";
 import { Schedule } from "../pages/doctor/Schedule";
 export default function Shell({ d, logout, dark, theme }) {
@@ -108,6 +109,8 @@ export default function Shell({ d, logout, dark, theme }) {
       case "leave":
       case "rescheduling":
         return <Leave centre={page === "rescheduling"} />;
+      case "monitoring":
+        return admin ? <Monitoring /> : null;
       case "audit":
         return <Audit />;
       case "settings":

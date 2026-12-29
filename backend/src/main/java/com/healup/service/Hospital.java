@@ -8,12 +8,34 @@ import com.healup.repository.Store;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 
 @Service
 @Transactional(isolation = Isolation.READ_COMMITTED)
 public class Hospital {
+
+  private static final Logger logger = LoggerFactory.getLogger(Hospital.class);
+
+  // Only pass fixed operation labels here. Audit text may contain personal data.
+  private static void logAfterCommit(String operation) {
+    if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+      logger.debug("No transaction synchronization for {}", operation);
+      return;
+    }
+    TransactionSynchronizationManager.registerSynchronization(
+      new TransactionSynchronization() {
+        @Override
+        public void afterCommit() {
+          logger.info("{} committed", operation);
+        }
+      }
+    );
+  }
 
   final Store db;
   final Identity identity;
@@ -57,6 +79,7 @@ public class Hospital {
   void lock(Account u, String role, String event) {
     allow(role.contains(u.role));
     db.number("select id from policy where id=1 for update");
+    logger.trace("Acquired policy lock for role {}", u.role);
     db.run("insert into audit_logs(actor,event) values(?,?)", u.id, event);
   }
 
@@ -82,6 +105,7 @@ public class Hospital {
     lock(u, "PATIENT", "Appointment reminder preference");
     db.run("update users set reminder_emails=? where id=?", enabled, u.id);
     events.publishEvent(new AppointmentReminderService.Preference(u.id, enabled));
+    logAfterCommit("Patient reminder preference update");
   }
 
   public void profile(Account u, Profile f) {
@@ -92,6 +116,7 @@ public class Hospital {
       f.phone(),
       u.id
     );
+    logAfterCommit("Profile update");
   }
 
   public void doctor(Account u, Doctor f) {
@@ -110,6 +135,7 @@ public class Hospital {
         f.fee()
       );
       db.run("update users set active=? where id=?", f.active(), id);
+      logAfterCommit("Doctor account creation");
     } else {
       var old = db.one("select * from doctors where user_id=?", f.id());
       if (
@@ -139,6 +165,7 @@ public class Hospital {
         f.active(),
         f.id()
       );
+      logAfterCommit("Doctor account update");
     }
   }
 
@@ -338,6 +365,7 @@ public class Hospital {
 
   public long book(Account u, Booking f) {
     lock(u, "PATIENT", "Appointment booking");
+    logger.debug("Checking treatment and appointment availability");
     var slot = check(f.doctor(), u.id, f.treatment(), f.starts(), 0);
     String ref =
       "V-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
@@ -367,6 +395,7 @@ public class Hospital {
       "Simulated payment confirmed · " + ref,
       "payments"
     );
+    logAfterCommit("Appointment booking");
     return id;
   }
 
@@ -427,6 +456,7 @@ public class Hospital {
     db.run("update appointments set status=? where id=?", action, id);
     history(id, u.id, action);
     notice(id, action.equals("CANCELLED") ? "CANCELLATION" : "STOP");
+    if ("CANCELLED".equals(action)) logAfterCommit("Appointment cancellation");
     if (!action.equals("CANCELLED")) events.publishEvent(new Mail.Alert(patient));
     inApp(
       patient,
@@ -730,6 +760,7 @@ public class Hospital {
       );
       history(id, u.id, "Rescheduled");
       notice(id, "RESCHEDULED");
+      logAfterCommit("Appointment rescheduling");
       inApp(patient, "New time confirmed · " + a.get("ref"), "appointments");
       tell(slot.doctor, "Visit rescheduled", "history");
       if (doctor != slot.doctor) tell(doctor, "Visit reassigned", "history");

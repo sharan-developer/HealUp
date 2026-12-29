@@ -15,6 +15,7 @@ import {
   Building2,
   RefreshCw,
   ChartColumn,
+  Activity,
   ScrollText,
   Settings,
 } from "lucide-react";
@@ -37,6 +38,7 @@ export const menu = {
   departments: ["Departments", Building2],
   rescheduling: ["Rescheduling centre", RefreshCw],
   analytics: ["Analytics", ChartColumn],
+  monitoring: ["Monitoring", Activity],
   audit: ["Audit logs", ScrollText],
   settings: ["Settings", Settings],
 };
@@ -45,7 +47,7 @@ export const paths = {
     "dashboard doctors treatments book appointments records prescriptions payments",
   DOCTOR: "dashboard today history schedule records write leave",
   SUPER_ADMIN:
-    "dashboard doctors departments treatments appointments leave rescheduling analytics payments audit settings",
+    "dashboard doctors departments treatments appointments leave rescheduling analytics payments monitoring audit settings",
 };
 export const title = (role, page) =>
   ({
